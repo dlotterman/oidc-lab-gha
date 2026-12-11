@@ -1,0 +1,62 @@
+name: call-datum-alb
+on:
+  push:
+    paths: ['.github/workflows/call.yml', '.github/scripts/call.sh']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+env:
+  GW_HOST: cave-recipe-2jpz8.datumproxy.net
+jobs:
+  t1-default-audience:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t1-default-audience - "0"
+  t2-main-allowed:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t2-main-allowed oidc-lab-api "0 0"
+  t3-env-pro:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pro
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t3-env-pro oidc-lab-api "0"
+  t4-env-free:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: free
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t4-env-free oidc-lab-api "0"
+  t5-forged-headers:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t5-forged-headers oidc-lab-api "0" -H 'x-plan: pro' -H 'x-repo: evil/evil'
+  t6-token-expiry:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t6-token-expiry oidc-lab-api "240 90"
+  t8-other-branch:
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t8-other-branch oidc-lab-api "0"
+  t9-pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/call.sh t9-pull-request oidc-lab-api "0"
