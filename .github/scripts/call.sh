@@ -16,10 +16,10 @@ echo "[$LABEL] token claims: $claims"
 n=0
 for s in 0 $SLEEPS; do
   n=$((n+1)); [ "$s" != 0 ] && sleep "$s"
-  out=$(curl -s --max-time 30 -o /tmp/body.$$ -w '%{http_code} %{time_total}' -H "Authorization: Bearer $TOKEN" "$@" "https://$GW_HOST/")
+  out=$(curl -s --max-time 30 -D /tmp/hdr.$$ -o /tmp/body.$$ -w '%{http_code} %{time_total}' -H "Authorization: Bearer $TOKEN" "$@" "https://$GW_HOST/")
   code=${out% *}; tt=${out#* }
   if [ "$code" = 200 ]; then
     info=$(jq -c '{origin:(.os.hostname|sub("oidc-lab-";"")|.[0:6]), x_plan:.headers["x-plan"], x_repo:.headers["x-repo"], x_ref:.headers["x-ref"], x_event:.headers["x-event"], x_wf:.headers["x-wf"], authz_at_origin:(.headers.authorization!=null)}' /tmp/body.$$ 2>/dev/null)
-  else info="\"body\":\"$(head -c 90 /tmp/body.$$ | tr -d '\n"')\""; fi
+  else info="\"body\":\"$(head -c 300 /tmp/body.$$ | tr -d '\n"' | tr -s ' ')\" hdr:$(grep -a -i -E '^(server|via|x-request-id|x-envoy-[a-z-]+|content-type|www-authenticate):' /tmp/hdr.$$ | tr -d '\r' | tr '\n' '|')"; fi
   echo "[$LABEL] call#$n after_sleep=${s}s status=$code time_total=${tt}s $info"
 done
