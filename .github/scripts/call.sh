@@ -23,3 +23,6 @@ for s in 0 $SLEEPS; do
   else info="\"body\":\"$(head -c 300 /tmp/body.$$ | tr -d '\n"' | tr -s ' ')\" hdr:$(grep -a -i -E '^(server|via|x-request-id|x-envoy-[a-z-]+|content-type|www-authenticate):' /tmp/hdr.$$ | tr -d '\r' | tr '\n' '|')"; fi
   echo "[$LABEL] call#$n after_sleep=${s}s status=$code time_total=${tt}s $info"
 done
+if [ -n "${CTRL_HOST:-}" ]; then
+  for i in 1 2 3; do cs=$(curl -s --max-time 30 -o /dev/null -w '%{http_code} %{time_total}' "https://$CTRL_HOST/"); echo "[$LABEL] control(no-policy ALB, no token) #$i status=$cs"; done
+fi
