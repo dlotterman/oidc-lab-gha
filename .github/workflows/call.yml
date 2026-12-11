@@ -1,7 +1,7 @@
 name: call-datum-alb
 on:
   push:
-    paths: ['.github/workflows/call.yml', '.github/scripts/call.sh']
+    paths: ['.github/workflows/call.yml', '.github/scripts/call.sh', '.github/scripts/boundary.sh']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -48,13 +48,14 @@ jobs:
         run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
       - run: |
           ./call.sh t5-forged-headers oidc-lab-api "0" -H 'x-plan: pro' -H 'x-repo: evil/evil'
-  t6-token-expiry:
+  t7-boundary:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: fetch script (checkout cannot fetch SHA-256 repos)
-        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
-      - run: ./call.sh t6-token-expiry oidc-lab-api "240 90"
+      - name: fetch scripts (checkout cannot fetch SHA-256 repos)
+        run: |
+          curl -fsSL -o boundary.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/boundary.sh && chmod +x boundary.sh
+      - run: ./boundary.sh
   t8-other-branch:
     if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
