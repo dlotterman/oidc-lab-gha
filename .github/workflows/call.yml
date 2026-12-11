@@ -41,7 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: .github/scripts/call.sh t5-forged-headers oidc-lab-api "0" -H 'x-plan: pro' -H 'x-repo: evil/evil'
+      - run: |
+          .github/scripts/call.sh t5-forged-headers oidc-lab-api "0" -H 'x-plan: pro' -H 'x-repo: evil/evil'
   t6-token-expiry:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
