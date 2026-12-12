@@ -63,3 +63,4 @@ jobs:
       - name: fetch script (checkout cannot fetch SHA-256 repos)
         run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
       - run: ./call.sh t9-pull-request oidc-lab-api "0"
+# capture 2026-12-12
